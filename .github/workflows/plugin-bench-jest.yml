@@ -1,0 +1,47 @@
+name: Plugin release benchmark (jest, not for merge)
+
+on:
+    push:
+        branches: ['devin/*-release-checklist-bench']
+
+permissions:
+    contents: read
+
+jobs:
+    bench:
+        runs-on: blacksmith-4vcpu-ubuntu-2404
+        timeout-minutes: 180
+        name: jest bench (${{ matrix.segment }} - ${{ matrix.chunk }}, sample ${{ matrix.sample }})
+        strategy:
+            fail-fast: false
+            matrix:
+                segment: ['FOSS', 'EE']
+                chunk: [1, 2]
+                sample: [1, 2, 3]
+        steps:
+            - uses: actions/checkout@v6
+
+            - name: Remove ee
+              if: matrix.segment == 'FOSS'
+              run: rm -rf ee
+
+            - name: Install pnpm
+              uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
+
+            - name: Fix node-gyp permissions
+              run: chmod +x ~/setup-pnpm/node_modules/.pnpm/pnpm@*/node_modules/pnpm/dist/node_modules/node-gyp/gyp/gyp_main.py
+
+            - name: Set up Node.js
+              uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+              with:
+                  node-version-file: .nvmrc
+
+            - name: Install package.json dependencies with pnpm
+              run: pnpm --filter=@posthog/frontend... install --frozen-lockfile
+
+            - name: Benchmark
+              run: frontend/.bench/run.sh ${{ matrix.sample }} ${{ matrix.segment }}
+              env:
+                  NODE_OPTIONS: --max-old-space-size=16384
+                  SHARD_INDEX: ${{ matrix.chunk }}
+                  SHARD_COUNT: 2

@@ -270,4 +270,7 @@ const config: Config = {
     // watchman: true,
 }
 
-export default config
+// Release benchmark of the jest plugin built from main. Not for merge.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { withBlacksmith } = require('@useblacksmith/jest')
+export default process.env.BENCH_PLUGIN === 'on' ? withBlacksmith(config, { cacheKey: process.env.BENCH_KEY }) : config
