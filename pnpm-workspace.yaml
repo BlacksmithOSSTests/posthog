@@ -69,6 +69,7 @@ catalog:
 # once a newer posthog-js version is merged onto this repo
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
+    - '@useblacksmith/jest@0.2.6'
     - posthog-js
     - posthog-js-lite
     - posthog-node

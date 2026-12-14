@@ -17,7 +17,7 @@ jobs:
             matrix:
                 segment: ['FOSS', 'EE']
                 chunk: [1, 2]
-                sample: [1, 2, 3]
+                sample: [1]
         steps:
             - uses: actions/checkout@v6
 
@@ -40,7 +40,7 @@ jobs:
               run: pnpm --filter=@posthog/frontend... install --frozen-lockfile
 
             - name: Benchmark
-              run: frontend/.bench/run.sh ${{ matrix.sample }} ${{ matrix.segment }}
+              run: node -p "'BENCHVER '+require('./frontend/node_modules/@useblacksmith/jest/package.json').version+' '+require('fs').realpathSync('./frontend/node_modules/@useblacksmith/jest')" && frontend/.bench/run.sh ${{ matrix.sample }} ${{ matrix.segment }}
               env:
                   NODE_OPTIONS: --max-old-space-size=16384
                   SHARD_INDEX: ${{ matrix.chunk }}
