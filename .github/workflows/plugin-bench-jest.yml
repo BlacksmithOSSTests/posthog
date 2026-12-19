@@ -17,7 +17,7 @@ jobs:
             matrix:
                 segment: ['FOSS', 'EE']
                 chunk: [1, 2]
-                sample: [1]
+                sample: [1, 2, 3]
         steps:
             - uses: actions/checkout@v6
 
@@ -38,6 +38,9 @@ jobs:
 
             - name: Install package.json dependencies with pnpm
               run: pnpm --filter=@posthog/frontend... install --frozen-lockfile
+
+            - name: Use the plugin built from main
+              run: tar -xzf frontend/.bench/main.tgz --strip-components=1 -C "$(realpath frontend/node_modules/@useblacksmith/jest)"
 
             - name: Benchmark
               run: node -p "'BENCHVER '+require('./frontend/node_modules/@useblacksmith/jest/package.json').version+' '+require('fs').realpathSync('./frontend/node_modules/@useblacksmith/jest')" && frontend/.bench/run.sh ${{ matrix.sample }} ${{ matrix.segment }}
