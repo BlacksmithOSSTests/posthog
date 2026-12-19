@@ -20,12 +20,14 @@ jobs:
             matrix: ${{ steps.p.outputs.matrix }}
         steps:
             - id: p
+              env:
+                  MSG: ${{ github.event.head_commit.message }}
               run: |
                   b="${GITHUB_REF_NAME}"
                   case "$b" in
                     *-overhead) k=overhead; m='{"segment":["FOSS","EE"],"chunk":[1,2],"sample":[1,2,3],"idx":[0]}' ;;
                     *-seed-*) k=seed ;;
-                    *-m) k=measure; m='{"segment":["EE"],"chunk":[1],"sample":[1],"idx":[1,2,3,4]}' ;;
+                    *-m2) k=measure; if grep -q 'phase listing' <<< "$MSG"; then m='{"segment":["EE"],"chunk":[1],"sample":[1],"idx":[1,2,3,4]}'; fi ;;
                     *-f-*) k=fresh ;;
                     *-sA|*-sB) k=shards ;;
                     *-r) k=filter ;;
