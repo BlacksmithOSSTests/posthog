@@ -9,7 +9,7 @@ permissions:
     contents: read
 
 env:
-    BENCH_CAMPAIGN: '202612191230'
+    BENCH_CAMPAIGN: '202612191230b'
 
 jobs:
     plan:

@@ -1,7 +1,7 @@
 frontend/src/scenes/approvals/pendingApprovalsLogic.ts
-frontend/src/scenes/authentication/loginLogic.ts
+products/tasks/frontend/logics/taskDetailSceneLogic.ts
 frontend/src/scenes/cohorts/CohortFilters/cohortFieldLogic.ts
-frontend/src/scenes/coupons/utils.ts
+products/workflows/frontend/Workflows/hogflows/panel/hogFlowOutputMappingLogic.ts
 frontend/src/scenes/dashboard/dashboardFilterEmpty.ts
 frontend/src/scenes/data-management/database/databaseTableListLogic.ts
 frontend/src/scenes/data-warehouse/editor/connectionSelectorLogic.ts
