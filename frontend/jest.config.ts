@@ -270,4 +270,8 @@ const config: Config = {
     // watchman: true,
 }
 
-export default config
+// Benchmark only: BENCH_PLUGIN picks the build (off, cand, rel); BENCH_KEY is the record key.
+const benchPlugin = process.env.BENCH_PLUGIN || 'off'
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const benchWrap = benchPlugin === 'off' ? null : require(benchPlugin === 'rel' ? 'bs-jest-released' : '@useblacksmith/jest').withBlacksmith
+export default benchWrap ? benchWrap(config, process.env.BENCH_KEY ? { cacheKey: process.env.BENCH_KEY } : {}) : config
