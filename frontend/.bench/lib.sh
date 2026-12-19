@@ -42,7 +42,7 @@ jestrun() {
   (cd frontend && RUNNER_TEMP="$RUNNER_TEMP_BENCH" BENCH_PLUGIN="$plugin" BENCH_KEY="$key" ./node_modules/.bin/jest --testPathPattern='(frontend/|products/|common/)' --forceExit --maxWorkers=2 "$@") > "$OUT/$name.out" 2> "$OUT/$name.log"; rc=$?
   end=$(now)
   local sel=""
-  if printf '%s\n' "$@" | grep -q -- '--listTests'; then sel=$(node -e 'const p=require("path");const l=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).map(f=>p.relative(process.cwd(),f)).sort();console.log("listed="+l.length+" listdigest="+require("crypto").createHash("sha256").update(l.join("\n")).digest("hex").slice(0,12)+" seeded_test_listed="+l.some(f=>f.endsWith("benchSeeded.test.ts")))' "$OUT/$name.out" 2>/dev/null); fi
+  if printf '%s\n' "$@" | grep -q -- '--listTests'; then sel=$(node -e 'const p=require("path");const l=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).map(f=>p.relative(process.cwd(),f)).sort();console.log("listed="+l.length+" listdigest="+require("crypto").createHash("sha256").update(l.join("\n")).digest("hex").slice(0,12)+" seeded_test_listed="+l.some(f=>f.endsWith("benchSeeded.test.ts"))+" seeded2_test_listed="+l.some(f=>f.endsWith("benchSeeded2.test.ts")))' "$OUT/$name.out" 2>/dev/null); fi
   echo "BENCH run=$name plugin=$plugin secs=$(secs $start $end) exit=$rc $sel"
   blines "$OUT/$name.log"
   grep -a -E '(Test Suites|Tests):' "$OUT/$name.log" | sed 's/\x1b\[[0-9;]*m//g'
