@@ -21,6 +21,7 @@ if (!upstream && param('metadata_port')) {
 if (!upstream || !token) { console.error('proxy: no record store'); process.exit(1) }
 writeFileSync(process.argv[3], token, { mode: 0o600 })
 const branch = process.env.GITHUB_REF_NAME
+const ownScope = (scope) => scope === branch || scope === 'refs/heads/' + branch
 let label = 'none'
 const log = new Map() // label -> entries
 const seedRuns = new Map() // run -> seed flag, per label
@@ -52,20 +53,20 @@ createServer((req, res) => {
 				const a = JSON.parse(out.toString('utf8'))
 				const runs = a.runs ?? []
 				const seeds = seedRuns.get(label) ?? new Map()
-				for (const r of runs) seeds.set(r.run, { seed: !!r.seed, own: r.scope === branch, bytes: 0 })
+				for (const r of runs) seeds.set(r.run, { seed: !!r.seed, own: ownScope(r.scope), bytes: 0 })
 				seedRuns.set(label, seeds)
 				entry.offered = {
 					runs: runs.length,
 					seed: runs.filter((r) => r.seed).length,
-					own: runs.filter((r) => r.scope === branch).length,
-					other: runs.filter((r) => !r.seed && r.scope !== branch).length,
+					own: runs.filter((r) => ownScope(r.scope)).length,
+					other: runs.filter((r) => !r.seed && !ownScope(r.scope)).length,
 					seedScopes: new Set(runs.filter((r) => r.seed).map((r) => r.scope)).size,
 					inline: runs.filter((r) => r.data != null).length,
 					inlineBytes: runs.reduce((n, r) => n + (r.data ? JSON.stringify(r.data).length : 0), 0),
 					priorities: Object.fromEntries([...new Set(runs.map((r) => r.priority))].map((p) => [p, runs.filter((r) => r.priority === p).length])),
 				}
 				// What the store offered, as a digest the pair is compared by.
-				entry.offeredDigest = sha(runs.map((r) => [r.scope === branch ? 'own' : r.seed ? 'seed' : 'base', r.priority, r.order, r.expires, r.seedExpires, r.sha256, r.parts, r.data != null]).sort())
+				entry.offeredDigest = sha(runs.map((r) => [ownScope(r.scope) ? 'own' : r.seed ? 'seed' : 'base', r.priority, r.order, r.expires, r.seedExpires, r.sha256, r.parts, r.data != null]).sort())
 				entry.keys = Object.keys(a).filter((k) => k !== 'runs').sort()
 			}
 			if (endpoint === 'run-part') {

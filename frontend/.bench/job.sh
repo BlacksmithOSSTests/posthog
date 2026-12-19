@@ -5,6 +5,8 @@ POP="pop-${BENCH_CAMPAIGN}"
 PHASE=$(cat frontend/.bench/phase 2>/dev/null || echo none)
 B="${GITHUB_REF_NAME##*-}"   # last part of the branch name
 echo "BENCHJOB kind=$KIND phase=$PHASE idx=${IDX:-} node=$(node -v)"
+# What the project's test command builds before Jest runs: listings and direct Jest runs need the same tree.
+prep() { bin/turbo run build --filter='@posthog/frontend^...' > "$OUT/prep.log" 2>&1; (cd frontend && pnpm build:products) >> "$OUT/prep.log" 2>&1; echo "BENCHPREP exit=$?"; }
 order() { if [ $(( $1 % 2 )) = 0 ]; then echo "rel cand"; else echo "cand rel"; fi; }
 hide_seeded() { mkdir -p "$OUT/hidden"; mv frontend/src/lib/benchSeeded.test.ts frontend/src/lib/benchSeededHelper.ts "$OUT/hidden/" 2>/dev/null; }
 show_seeded() { mv "$OUT/hidden/benchSeeded.test.ts" "$OUT/hidden/benchSeededHelper.ts" frontend/src/lib/ 2>/dev/null; true; }
@@ -24,6 +26,7 @@ measure)
     hide_seeded; export SHARD_INDEX=1 SHARD_COUNT=1
     for b in $(order 0); do one "m-init-$b" $b "$POP-$b"; done
   else
+    prep
     jestrun discovered off - --listTests --json
     for p in $(seq 1 ${PAIRS:-6}); do
       o=$(order $((p + IDX)))
@@ -48,7 +51,7 @@ shards)
   if [ "$B" = sA ]; then s="1 2"; else s="2 1"; fi
   for b in cand rel; do for i in $s; do SHARD_INDEX=$i one "shard$i-$b" $b "$POP-$b"; done; done ;;
 filter)
-  start_proxy; export USE_PROXY=1
+  start_proxy; export USE_PROXY=1; prep
   if [ "$PHASE" = hidden ]; then
     for b in cand rel; do jestrun "filter-hidden-$b" $b "$POP-$b" --testPathIgnorePatterns '/node_modules/' '/services/mcp/' 'benchSeeded'; done
   else
